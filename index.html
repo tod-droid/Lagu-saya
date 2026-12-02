@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MUSIC PLAYER</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(145deg,#10051e,#281044,#090713);color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px 12px}
+header h1{margin:0;color:#dfb7ff;letter-spacing:2px}
+header p{color:#c7b4d8;font-size:14px}
+main{width:min(900px,92%);margin:auto;padding-bottom:35px}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.album{background:#ffffff12;border:1px solid #ffffff25;border-radius:16px;overflow:hidden;cursor:pointer;transition:.2s}
+.album:active{transform:scale(.98)}
+.album img{width:100%;height:210px;object-fit:cover;display:block}
+.album .info{padding:14px}.album h2{font-size:18px;margin:0 0 6px}.album p{font-size:13px;color:#c8b8d7;margin:0}
+.back{background:transparent;border:1px solid #bd83ee;color:#e5caff;padding:9px 14px;border-radius:20px;margin:4px 0 16px;cursor:pointer}
+.album-banner{display:flex;gap:14px;align-items:center;margin-bottom:18px;background:#ffffff10;padding:12px;border-radius:14px}
+.album-banner img{width:82px;height:82px;object-fit:cover;border-radius:10px}
+.album-banner h2{font-size:19px;margin:0 0 6px}.album-banner p{margin:0;color:#c7b4d8;font-size:13px}
+.song-list{display:grid;gap:9px}
+.song{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#ffffff12;border:1px solid #ffffff18;border-radius:11px;padding:12px}
+.song button{border:0;border-radius:20px;background:#8b43d5;color:white;padding:9px 14px;cursor:pointer;white-space:nowrap}
+.song button:hover{background:#a65aef}
+.player{margin-top:20px;padding:18px;background:linear-gradient(135deg,#56218a,#25103f);border:1px solid #c38af0;border-radius:16px}
+.player h3{margin:0 0 5px}.player p{margin:0 0 14px;color:#dbc9ec;font-size:13px}
+audio{width:100%;height:42px}
+.tip{font-size:12px;line-height:1.6;color:#b9a9c8;margin-top:18px}
+footer{text-align:center;color:#9585a5;font-size:12px;padding:18px}
+@media(max-width:480px){.album img{height:175px}.song{padding:10px}.song button{padding:8px 11px;font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>♫ MUSIC PLAYER ♫</h1>
+  <p>Kumpulan MUSIC</p>
+</header>
+
+<main>
+  <section id="home" class="page active">
+    <div class="grid">
+      <article class="album" onclick="openAlbum(0)">
+        <img src="album1.jpg" alt="Album 1">
+        <div class="info"><h2>Dangdut</h2><p>5 lagu • Putar offline</p></div>
+      </article>
+      <article class="album" onclick="openAlbum(1)">
+        <img src="album2.jpg" alt="Album 2">
+        <div class="info"><h2>Pop</h2><p>5 lagu • Putar offline</p></div>
+      </article>
+      <article class="album" onclick="openAlbum(2)">
+        <img src="album3.jpg" alt="Album 3">
+        <div class="info"><h2>India</h2><p>5 lagu • Putar offline</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="albumPage" class="page">
+    <button class="back" onclick="goHome()">← Kembali ke Album</button>
+    <div class="album-banner">
+      <img id="albumCover" src="album1.jpg" alt="Sampul album">
+      <div><h2 id="albumName">Nama Album</h2><p>Daftar 5 lagu</p></div>
+    </div>
+    <div id="songList" class="song-list"></div>
+    <div class="player">
+      <h3 id="nowPlaying">Pilih lagu untuk diputar</h3>
+      <p id="playerAlbum">MUSIC PLAYER</p>
+      <audio id="audioPlayer" controls preload="metadata"></audio>
+    </div>
+    <p class="tip">Silah kan pilih lagu fovorite kalian</p>
+  </section>
+</main>
+<footer>© 2026 MUSIC PLAYER</footer>
+
+<script>
+const albums = [
+ {title:"Album 1 - Dangdut", cover:"album1.jpg", folder:"album1", songs:[
+  "Berbeza Kazta","Lagu 2","Lagu 3","Lagu 4","Lagu 5"
+ ]},
+ {title:"Album 2 - Pop", cover:"album2.jpg", folder:"album2", songs:[
+  "Lagu 1","Lagu 2","Lagu 3","Lagu 4","Lagu 5"
+ ]},
+ {title:"Album 3 - India", cover:"album3.jpg", folder:"album3", songs:[
+  "Tum Hi Ho","Lagu 2","Lagu 3","Lagu 4","Lagu 5"
+ ]}
+];
+
+const audio = document.getElementById("audioPlayer");
+
+function openAlbum(index){
+ const album=albums[index];
+ document.getElementById("home").classList.remove("active");
+ document.getElementById("albumPage").classList.add("active");
+ document.getElementById("albumCover").src=album.cover;
+ document.getElementById("albumName").textContent=album.title;
+ document.getElementById("playerAlbum").textContent=album.title;
+ audio.pause();
+ audio.removeAttribute("src");
+ audio.load();
+ document.getElementById("nowPlaying").textContent="Pilih lagu untuk diputar";
+ document.getElementById("songList").innerHTML=album.songs.map((song,i)=>`
+   <div class="song">
+     <span>${i+1}. ${song}</span>
+     <button onclick="playSong(${index},${i})">▶ Putar</button>
+   </div>
+ `).join("");
+}
+
+function playSong(albumIndex,songIndex){
+ const album=albums[albumIndex];
+ const fileNumber=String(songIndex+1).padStart(2,"0");
+ const source=`audio/${album.folder}/lagu${fileNumber}.mp3`;
+ audio.src=source;
+ document.getElementById("nowPlaying").textContent="♫ "+album.songs[songIndex];
+ audio.load();
+ audio.play().catch(()=> {
+   alert("File audio belum ditemukan. Masukkan MP3 dengan nama: "+source);
+ });
+}
+
+function goHome(){
+ audio.pause();
+ audio.removeAttribute("src");
+ audio.load();
+ document.getElementById("albumPage").classList.remove("active");
+ document.getElementById("home").classList.add("active");
+}
+</script>
+</body>
+</html>
